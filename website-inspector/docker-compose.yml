@@ -1,0 +1,100 @@
+x-passive-defaults: &passive-defaults
+  volumes:
+    - ./data:/data
+  networks:
+    - inspector
+
+x-aggressive-defaults: &aggressive-defaults
+  volumes:
+    - ./data:/data
+  networks:
+    - inspector
+  profiles: ["aggressive"]
+
+services:
+  # ---------- passive / non-intrusive tools ----------
+  headers:
+    build: ./tools/headers
+    <<: *passive-defaults
+
+  dns_whois:
+    build: ./tools/dns_whois
+    <<: *passive-defaults
+
+  techfingerprint:
+    build: ./tools/techfingerprint
+    <<: *passive-defaults
+
+  linkcheck:
+    build: ./tools/linkcheck
+    <<: *passive-defaults
+
+  tls:
+    build: ./tools/tls
+    <<: *passive-defaults
+
+  playwright:
+    build: ./tools/playwright
+    <<: *passive-defaults
+    shm_size: "1gb"
+
+  lighthouse:
+    build: ./tools/lighthouse
+    <<: *passive-defaults
+    shm_size: "1gb"
+
+  # ---------- aggressive / active-scan tools (profile: aggressive) ----------
+  nmap:
+    build: ./tools/nmap
+    <<: *aggressive-defaults
+
+  ffuf:
+    build: ./tools/ffuf
+    <<: *aggressive-defaults
+
+  nuclei:
+    build: ./tools/nuclei
+    <<: *aggressive-defaults
+
+  nikto:
+    build: ./tools/nikto
+    <<: *aggressive-defaults
+
+  sqlmap:
+    build: ./tools/sqlmap
+    <<: *aggressive-defaults
+
+  dalfox:
+    build: ./tools/dalfox
+    <<: *aggressive-defaults
+
+  wapiti:
+    build: ./tools/wapiti
+    <<: *aggressive-defaults
+
+  amass:
+    build: ./tools/amass
+    <<: *aggressive-defaults
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    volumes:
+      - ./data:/zap/wrk
+    networks:
+      - inspector
+    profiles: ["aggressive"]
+
+  # ---------- extremely aggressive, off by default even within the
+  #             aggressive profile; must be targeted explicitly ----------
+  hydra:
+    build: ./tools/hydra
+    volumes:
+      - ./data:/data
+      - ./wordlists:/wordlists:ro
+    networks:
+      - inspector
+    profiles: ["bruteforce"]
+
+networks:
+  inspector:
+    driver: bridge
