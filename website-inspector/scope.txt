@@ -1,0 +1,7 @@
+# Authorization allowlist for aggressive / bruteforce scans.
+# One domain (or wildcard) per line. Lines starting with # are comments.
+# Only add domains you own or have *written* permission to actively test.
+#
+# example.com
+# *.example.com
+
